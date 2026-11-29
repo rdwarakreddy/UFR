@@ -9,11 +9,12 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 
-    <!-- Google Fonts & Material Symbols -->
+    <!-- Google Fonts & Material Symbols & Font Awesome -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
     <!-- Tailwind Config matching home.html / schools.html color palette -->
     <script id="tailwind-config">
@@ -159,7 +160,7 @@
                 <a href="gallery.html" class="hover:text-white transition-colors py-2">Gallery</a>
                 <a href="blogs.html" class="hover:text-white transition-colors py-2">Blogs</a>
                 <a href="about.html" class="nav-link-active py-2">About Us</a>
-                <a href="certificateVerification.html" class="hover:text-white transition-colors py-2">Certificate Verification</a>
+                <!-- <a href="certificateVerification.html" class="hover:text-white transition-colors py-2">Certificate Verification</a> -->
 
             </div>
 
@@ -199,9 +200,7 @@
                 <a href="gallery.html" class="hover:text-white py-1">GALLERY</a>
                 <a href="blogs.html" class="hover:text-white py-1">BLOGS</a>
                 <a href="about.html" class="text-brand-green py-1">ABOUT US</a>
-                <a href="certificateVerification.html" class="hover:text-white py-1">Certificate Verification</a>
-
-
+                <!-- <a href="certificateVerification.html" class="hover:text-white py-1">Certificate Verification</a> -->
             </nav>
         </div>
 
@@ -242,7 +241,7 @@
                         Who We Are
                     </h2>
                     <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-                        <strong class="text-brand-dark font-semibold">UniFirst Robotics</strong> is a premier educational technology institution dedicated to bridging the gap between standard academic curricula and modern technological requirements. 
+                        <strong class="text-brand-dark font-semibold">UniFirst Robotics</strong> is a premier educational technology institution dedicated to bridging the gap between standard academic curricula and modern technological requirements.
                     </p>
                     <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
                         We specialize in designing and delivering comprehensive STEM programs, robotics lab deployments, microcontroller coding workshops, and specialized technical counseling across schools and higher education institutes.
@@ -250,7 +249,7 @@
                 </div>
                 <div class="lg:col-span-6">
                     <div class="rounded-2xl bg-gray-50 p-2 border border-gray-200 shadow-lg">
-                        <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80" alt="Engineers working on robotics" class="rounded-xl w-full h-72 sm:h-96 object-cover grayscale">
+                        <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80" alt="Engineers working on robotics" class="rounded-xl w-full h-72 sm:h-96 object-cover">
                     </div>
                 </div>
             </div>
@@ -259,7 +258,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 <div class="lg:col-span-6 order-2 lg:order-1">
                     <div class="rounded-2xl bg-gray-50 p-2 border border-gray-200 shadow-lg">
-                        <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1000&q=80" alt="Educational Workshop" class="rounded-xl w-full h-72 sm:h-96 object-cover grayscale">
+                        <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1000&q=80" alt="Educational Workshop" class="rounded-xl w-full h-72 sm:h-96 object-cover">
                     </div>
                 </div>
                 <div class="lg:col-span-6 space-y-4 sm:space-y-5 order-1 lg:order-2">
@@ -316,49 +315,32 @@
         </div>
     </section>
 
-    <!-- ADVISORS SECTION -->
+    <!-- OUR FOUNDER SECTION -->
     <section class="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8 bg-white border-b border-gray-200">
         <div class="max-w-7xl mx-auto">
             <div class="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
-                <span class="text-brand-dark text-xs uppercase font-extrabold tracking-widest block mb-2">Leadership & Guidance</span>
-                <h2 class="font-tech text-2xl sm:text-4xl lg:text-5xl font-extrabold text-brand-dark">Our Advisors</h2>
-                <p class="text-xs sm:text-sm text-slate-500 mt-2">Guided by industry leaders, academic veterans, and technology pioneers.</p>
+                <span class="text-brand-dark text-xs uppercase font-extrabold tracking-widest block mb-2">Leadership</span>
+                <h2 class="font-tech text-2xl sm:text-4xl lg:text-5xl font-extrabold text-brand-dark">Our Founder</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-2">Driving hands-on STEM education and practical engineering innovation.</p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                <!-- Advisor Card 1 -->
-                <div class="minimal-card bg-gray-50 rounded-2xl p-6 border border-gray-200 text-center">
-                    <div class="w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden border-2 border-brand-dark p-1 bg-white">
-                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" alt="Advisor" class="w-full h-full object-cover rounded-full">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center max-w-5xl mx-auto">
+                <!-- Photo on the Left -->
+                <div class="lg:col-span-5">
+                    <div class="rounded-2xl bg-gray-50 p-2 border border-gray-200 shadow-lg">
+                        <img src="./Images/HomePage/The One that make it happen/Subramanyam.jpeg" alt="Subrahmanyam Chandaluru - Founder" class="rounded-xl w-full h-80 sm:h-96 object-cover">
                     </div>
-                    <h3 class="font-tech text-lg font-bold text-brand-dark">Dr. Aris Thorne</h3>
-                    <p class="text-xs text-brand-dark font-semibold mb-3">Senior Robotics Advisor</p>
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        Former Academic Director with 18+ years of experience shaping STEM curricula and automated hardware research.
-                    </p>
                 </div>
 
-                <!-- Advisor Card 2 -->
-                <div class="minimal-card bg-gray-50 rounded-2xl p-6 border border-gray-200 text-center">
-                    <div class="w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden border-2 border-brand-dark p-1 bg-white">
-                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" alt="Advisor" class="w-full h-full object-cover rounded-full">
-                    </div>
-                    <h3 class="font-tech text-lg font-bold text-brand-dark">Marcus Vance</h3>
-                    <p class="text-xs text-brand-dark font-semibold mb-3">Industrial Automation Strategist</p>
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        Pioneer in IoT integration and intelligent robotics systems with key advisory roles across leading tech firms.
+                <!-- Description on the Right -->
+                <div class="lg:col-span-7 space-y-4">
+                    <span class="inline-block bg-brand-dark text-brand-green text-xs font-bold uppercase tracking-wider px-3 py-1 rounded">Founder</span>
+                    <h3 class="font-tech text-2xl sm:text-3xl font-extrabold text-brand-dark">Subrahmanyam Chandaluru</h3>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        Subrahmanyam Chandaluru leads the vision and strategic growth of UniFirst Robotics, focusing on practical robotics education, STEM lab deployments, and structured technical learning for students and institutions.
                     </p>
-                </div>
-
-                <!-- Advisor Card 3 -->
-                <div class="minimal-card bg-gray-50 rounded-2xl p-6 border border-gray-200 text-center">
-                    <div class="w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden border-2 border-brand-dark p-1 bg-white">
-                        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80" alt="Advisor" class="w-full h-full object-cover rounded-full">
-                    </div>
-                    <h3 class="font-tech text-lg font-bold text-brand-dark">Elena Rostova</h3>
-                    <p class="text-xs text-brand-dark font-semibold mb-3">Higher Ed Admissions & Career Consultant</p>
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        Specializes in career pathways, global admissions alignment, and industry skill transition programs.
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        With a strong commitment to experiential learning, he guides the team in building accessible hardware modules, industry-aligned courses, and clear academic and career pathways for learners.
                     </p>
                 </div>
             </div>
@@ -495,12 +477,22 @@
                 <a href="schools.html" class="w-full sm:w-auto bg-brand-btn text-white font-bold px-8 py-3.5 rounded-md text-xs uppercase tracking-wider hover:bg-red-600 transition-all shadow-md">
                     Explore Programs
                 </a>
-                <a href="#contact" class="w-full sm:w-auto border border-slate-700 text-white font-bold px-8 py-3.5 rounded-md text-xs uppercase tracking-wider hover:bg-white/10 transition-all">
+                <a href="contact.html" class="w-full sm:w-auto border border-slate-700 text-white font-bold px-8 py-3.5 rounded-md text-xs uppercase tracking-wider hover:bg-white/10 transition-all">
                     Contact Us
                 </a>
             </div>
         </div>
     </section>
+
+    <!-- FLOATING WHATSAPP COMMUNITY BUTTON -->
+    <a href="https://wa.me/918431130020?text=Hello%20UniFirst%20Robotics%2C%20I%20would%20like%20to%20join%20the%20community!"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="Join the community on WhatsApp"
+       class="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 bg-[#25D366] hover:bg-[#20bd5a] text-white font-sans font-bold text-xs sm:text-sm px-5 py-3.5 rounded-full shadow-2xl hover:shadow-[#25D366]/40 hover:-translate-y-1 transition-all duration-300 group">
+        <i class="fa-brands fa-whatsapp text-xl sm:text-2xl group-hover:scale-110 transition-transform duration-300"></i>
+        <span>Join the community</span>
+    </a>
 
     <!-- FOOTER -->
     <footer class="bg-brand-dark text-slate-400 py-8 px-4 sm:px-6 lg:px-8 border-t border-slate-800">

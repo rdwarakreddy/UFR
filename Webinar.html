@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html class="light scroll-smooth" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <!-- Send the full page URL (https://unifirstrobotics.com/Webinar.html) to Zoho when the form is submitted,
+         so it matches the "Form Location URL" set in the Zoho webform. Without this, browsers send only
+         "https://unifirstrobotics.com/" and Zoho can silently discard the lead. -->
+    <meta name="referrer" content="no-referrer-when-downgrade" />
+    <title>Saturday Robotics Workshop 01 – How Does a Robot Sense the World? | UniFirst Robotics</title>
+    <meta name="description" content="A 1-hour, beginner, hands-on robotics workshop for ages 10–15. Students learn how robots use sensors through an Obstacle Avoider Robot activity. Register online." />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com?plugins=container-queries"></script>
+
+    <!-- Google Fonts, Material Symbols & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Tailwind Config -->
+    <script id="tailwind-config">
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#030712",       /* Obsidian Black */
+                        "secondary": "#0F172A",     /* Deep Dark Slate / Dark Navy */
+                        "accent-dark": "#1E293B",   /* Muted Slate Navy */
+                        "surface": "#F8FAFC",       /* Ultra-Clean Off-White */
+                        "border-muted": "#E2E8F0",
+                        "cta": "#FF4D30",           /* Registration highlight */
+                        "cta-dark": "#E63A1E",
+                        "signal": "#52D68A",        /* Sensor / "detected" green */
+                        /* UniFirst brand colours used by the navbar & footer */
+                        "brand-dark": "#0B132B",
+                        "brand-green": "#52D68A",
+                        "brand-btn": "#FF4D30"
+                    },
+                    fontFamily: {
+                        'tech': ['Space Grotesk', 'sans-serif'],
+                        'sans': ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FFFFFF;
+            color: #030712;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .minimal-grid {
+            background-size: 40px 40px;
+            background-image:
+                linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+        }
+        .dark-grid-pattern {
+            background-size: 40px 40px;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+        }
+
+        /* Dark glass navbar (UniFirst) */
+        .glass-nav {
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            background: rgba(11, 19, 43, 0.95);
+        }
+
+        .dropdown-menu {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(8px);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .group:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .minimal-card { transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+        .minimal-card:hover {
+            transform: translateY(-4px);
+            border-color: #0F172A;
+            box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08);
+        }
+        .card-static {
+            box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.18), 0 8px 12px -8px rgba(15, 23, 42, 0.08);
+        }
+
+        /* ============ HIGHLIGHTED REGISTER BUTTON ============ */
+        .register-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            background: linear-gradient(135deg, #FF6A45 0%, #FF4D30 50%, #E63A1E 100%);
+            color: #fff;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            border-radius: 0.9rem;
+            border: 0;
+            cursor: pointer;
+            box-shadow: 0 12px 30px -8px rgba(255, 77, 48, 0.65), inset 0 -3px 0 rgba(0, 0, 0, 0.15);
+            transition: transform .25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow .25s, opacity .2s;
+            isolation: isolate;
+        }
+        .register-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 18px 40px -8px rgba(255, 77, 48, 0.8), inset 0 -3px 0 rgba(0, 0, 0, 0.15);
+        }
+        .register-btn:active { transform: translateY(0) scale(0.99); }
+        .register-btn:focus-visible { outline: 3px solid #52D68A; outline-offset: 3px; }
+        .register-btn:disabled { opacity: .6; cursor: wait; transform: none; }
+        .register-btn .arrow { transition: transform .25s; }
+        .register-btn:hover .arrow { transform: translateX(4px); }
+
+        .register-btn--xl { font-size: 1rem; padding: 1.25rem 2.5rem; }
+        @media (min-width: 640px) { .register-btn--xl { font-size: 1.15rem; padding: 1.4rem 3.25rem; } }
+        .register-btn--pulse::before {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 1.2rem;
+            border: 2px solid rgba(255, 77, 48, 0.55);
+            z-index: -1;
+            animation: ring 2s ease-out infinite;
+        }
+        @keyframes ring {
+            0%   { transform: scale(0.96); opacity: 1; }
+            100% { transform: scale(1.12); opacity: 0; }
+        }
+        .register-btn--shine { overflow: hidden; }
+        .register-btn--shine::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -60%;
+            width: 40%; height: 100%;
+            background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent);
+            transform: skewX(-20deg);
+            animation: shine 3.5s ease-in-out infinite;
+        }
+        @keyframes shine {
+            0%, 60% { left: -60%; }
+            100%    { left: 130%; }
+        }
+
+        #floating-register {
+            transform: translateY(140%);
+            transition: transform .4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #floating-register.show { transform: translateY(0); }
+
+        /* ============ ROBOT SENSING ILLUSTRATION ============ */
+        .robot-track { animation: drive 6s ease-in-out infinite; }
+        @keyframes drive {
+            0%   { transform: translateX(0); }
+            45%  { transform: translateX(150px); }
+            60%  { transform: translateX(150px); }
+            100% { transform: translateX(0); }
+        }
+        .wave { opacity: 0; animation: wave 1.2s ease-out infinite; transform-origin: 0 50%; }
+        .wave.w2 { animation-delay: .3s; }
+        .wave.w3 { animation-delay: .6s; }
+        @keyframes wave {
+            0%   { opacity: 0; transform: scale(0.6); }
+            30%  { opacity: 1; }
+            100% { opacity: 0; transform: scale(1.4); }
+        }
+        .alert-blink { animation: alert 6s ease-in-out infinite; }
+        @keyframes alert {
+            0%, 40%   { opacity: 0; }
+            45%, 60%  { opacity: 1; }
+            65%, 100% { opacity: 0; }
+        }
+        .wheel { animation: spin 0.6s linear infinite; transform-box: fill-box; transform-origin: center; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .flow-arrow {
+            position: absolute;
+            right: -1.65rem;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* ============ FORM CONTROLS ============ */
+        .reg-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #0F172A;
+            margin-bottom: 0.45rem;
+        }
+        .reg-label .req { color: #FF4D30; }
+        .reg-input {
+            width: 100%;
+            background: #F8FAFC;
+            border: 1px solid #D1D5DB;
+            border-radius: 0.6rem;
+            padding: 0.75rem 0.95rem;
+            font-size: 0.875rem;
+            font-family: inherit;
+            color: #030712;
+            appearance: none;
+            -webkit-appearance: none;
+            transition: border-color .2s, background .2s, box-shadow .2s;
+        }
+        .reg-input::placeholder { color: #94A3B8; }
+        .reg-input:focus {
+            outline: none;
+            border-color: #0F172A;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(82, 214, 138, 0.35);
+        }
+        .reg-input.has-error { border-color: #FF4D30; background: #FFF5F3; }
+        .reg-error {
+            display: none;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #E0331A;
+            margin-top: 0.4rem;
+        }
+        .reg-error.show { display: block; }
+
+        /* Custom dropdown */
+        .cdd { position: relative; }
+        .cdd-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            text-align: left;
+            cursor: pointer;
+        }
+        .cdd-label.is-placeholder { color: #94A3B8; }
+        .cdd-icon {
+            font-size: 1.25rem;
+            color: #64748B;
+            transition: transform .25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .cdd.open .cdd-btn {
+            border-color: #0F172A;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(82, 214, 138, 0.35);
+        }
+        .cdd.open .cdd-icon { transform: rotate(180deg); color: #0F172A; }
+        .cdd-list {
+            position: absolute;
+            z-index: 40;
+            left: 0;
+            right: 0;
+            top: calc(100% + 6px);
+            background: #fff;
+            border: 1px solid #E2E8F0;
+            border-radius: 0.85rem;
+            padding: 0.4rem;
+            max-height: 260px;
+            overflow-y: auto;
+            box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.25), 0 8px 12px -6px rgba(15, 23, 42, 0.12);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px) scale(0.98);
+            transform-origin: top;
+            transition: opacity .2s, transform .2s cubic-bezier(0.16, 1, 0.3, 1), visibility .2s;
+        }
+        .cdd.open .cdd-list { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+        .cdd-opt {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.6rem 0.75rem;
+            border-radius: 0.55rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
+            outline: none;
+            transition: background .15s, color .15s;
+        }
+        .cdd-opt .cdd-check { font-size: 1.1rem; opacity: 0; color: #52D68A; }
+        .cdd-opt:hover, .cdd-opt.is-active { background: #F1F5F9; color: #0F172A; }
+        .cdd-opt[aria-selected="true"] { background: #0F172A; color: #fff; }
+        .cdd-opt[aria-selected="true"] .cdd-check { opacity: 1; }
+        .cdd-list::-webkit-scrollbar { width: 6px; }
+        .cdd-list::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+
+        /* Option cards (Relation / Yes-No) */
+        .opt-card { position: relative; display: block; }
+        .opt-card input { position: absolute; opacity: 0; pointer-events: none; }
+        .opt-card span {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.75rem 0.9rem;
+            border: 1px solid #D1D5DB;
+            border-radius: 0.6rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #334155;
+            background: #F8FAFC;
+            cursor: pointer;
+            transition: all .2s;
+            user-select: none;
+        }
+        .opt-card span .material-symbols-outlined { font-size: 1.1rem; color: #64748B; transition: color .2s; }
+        .opt-card span:hover { border-color: #0F172A; }
+        .opt-card input:checked + span { background: #0F172A; border-color: #0F172A; color: #fff; }
+        .opt-card input:checked + span .material-symbols-outlined { color: #52D68A; }
+        .opt-card input:focus-visible + span { box-shadow: 0 0 0 3px rgba(82, 214, 138, 0.5); }
+        .opt-group.has-error .opt-card span { border-color: #FF4D30; background: #FFF5F3; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .robot-track, .wave, .alert-blink, .wheel,
+            .register-btn--pulse::before, .register-btn--shine::after { animation: none !important; }
+            .wave { opacity: .7; }
+        }
+    </style>
+</head>
+
+<body class="antialiased selection:bg-secondary selection:text-white">
+
+    <!-- HEADER / NAVIGATION BAR -->
+    <nav class="fixed top-0 w-full z-50 glass-nav border-b border-slate-800 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
+
+            <!-- Company Logo -->
+            <a href="home.html" class="flex items-center gap-2.5 group">
+                <div class="w-10 h-10 rounded-xl overflow-hidden bg-white/10 border border-white/20 flex items-center justify-center shrink-0 shadow-md">
+                    <img src="./Images/NaviBar&Footer/Logo.jpeg" alt="UniFirst Logo" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-tech text-base font-bold tracking-tight text-white leading-tight">UniFirst Robotics</span>
+                    <span class="text-[8px] uppercase tracking-widest text-slate-400 font-semibold leading-tight">STEM & Innovation Hub</span>
+                </div>
+            </a>
+
+            <!-- Main Navigation Links (Desktop) -->
+            <div class="hidden lg:flex items-center gap-7 font-sans text-xs font-semibold tracking-normal text-slate-300">
+                <a href="home.html" class="hover:text-white transition-colors py-2">Home</a>
+                <a href="schools.html" class="hover:text-white transition-colors py-2">Schools</a>
+
+                <!-- Admissions Dropdown -->
+                <div class="relative group py-4">
+                    <a href="admissions.html" class="hover:text-white transition-colors flex items-center gap-1 focus:outline-none">
+                        Admissions
+                        <span class="material-symbols-outlined text-base text-slate-400 group-hover:text-white transition-transform duration-200 group-hover:rotate-180">keyboard_arrow_down</span>
+                    </a>
+                    <div class="dropdown-menu absolute top-full left-0 w-52 bg-brand-dark border border-slate-800 rounded-lg shadow-xl py-2 px-1 text-xs">
+                        <div class="px-3 py-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider">India</div>
+                        <a href="admissions.html#ug-india" class="block px-3 py-1.5 rounded text-slate-300 hover:bg-slate-800 hover:text-white">UG Admissions</a>
+                        <a href="admissions.html#pg-india" class="block px-3 py-1.5 rounded text-slate-300 hover:bg-slate-800 hover:text-white">PG Admissions</a>
+                        <div class="my-1 border-t border-slate-800"></div>
+                        <div class="px-3 py-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Overseas</div>
+                        <a href="admissions.html#ug-overseas" class="block px-3 py-1.5 rounded text-slate-300 hover:bg-slate-800 hover:text-white">UG Overseas</a>
+                        <a href="admissions.html#pg-overseas" class="block px-3 py-1.5 rounded text-slate-300 hover:bg-slate-800 hover:text-white">PG Overseas</a>
+                    </div>
+                </div>
+
+                <!-- Career Counselling Dropdown -->
+                <div class="relative group py-4">
+                    <a href="careerCounselling.html" class="hover:text-white transition-colors flex items-center gap-1 focus:outline-none">
+                        Career Counselling
+                        <span class="material-symbols-outlined text-base text-slate-400 group-hover:text-white transition-transform duration-200 group-hover:rotate-180">keyboard_arrow_down</span>
+                    </a>
+                    <div class="dropdown-menu absolute top-full left-0 w-48 bg-brand-dark border border-slate-800 rounded-lg shadow-xl py-2 px-1 text-xs">
+                        <a href="careerCounselling.html#students" class="block px-3 py-1.5 rounded text-slate-300 hover:bg-slate-800 hover:text-white">Students</a>
+                        <a href="careerCounselling.html#graduates" class="block px-3 py-1.5 rounded text-slate-300 hover:bg-slate-800 hover:text-white">Graduates</a>
+                        <a href="careerCounselling.html#working-professionals" class="block px-3 py-1.5 rounded text-slate-300 hover:bg-slate-800 hover:text-white">Working Professionals</a>
+                    </div>
+                </div>
+
+                <a href="gallery.html" class="hover:text-white transition-colors py-2">Gallery</a>
+                <a href="blogs.html" class="hover:text-white transition-colors py-2">Blogs</a>
+                <a href="about.html" class="hover:text-white transition-colors py-2">About Us</a>
+            </div>
+
+            <!-- Header Action Button: Register -->
+            <div class="flex items-center gap-3">
+                <a href="#register" class="register-btn hidden md:inline-flex text-xs px-5 py-2.5 !rounded-lg">
+                    <span>Register Now</span>
+                    <span class="material-symbols-outlined text-sm arrow">arrow_forward</span>
+                </a>
+                <button onclick="document.getElementById('mobile-menu').classList.remove('translate-x-full')" class="lg:hidden text-white focus:outline-none p-1.5" aria-label="Open menu">
+                    <span class="material-symbols-outlined text-2xl block">menu</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Navigation Menu -->
+    <div id="mobile-menu" class="fixed inset-0 bg-brand-dark z-[60] translate-x-full transition-transform duration-300 flex flex-col justify-between p-6 text-white lg:hidden overflow-y-auto">
+        <div>
+            <div class="flex justify-between items-center mb-8">
+                <a href="home.html" class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg overflow-hidden bg-white/10 flex items-center justify-center">
+                        <img src="./Images/NaviBar&Footer/Logo.jpeg" alt="Logo" class="w-full h-full object-cover">
+                    </div>
+                    <span class="font-tech text-base font-bold text-white">UniFirst Robotics</span>
+                </a>
+                <button onclick="document.getElementById('mobile-menu').classList.add('translate-x-full')" class="text-slate-400 hover:text-white p-2" aria-label="Close menu">
+                    <span class="material-symbols-outlined text-3xl block">close</span>
+                </button>
+            </div>
+
+            <nav class="flex flex-col gap-4 text-sm font-tech tracking-wider uppercase font-bold text-slate-300">
+                <a href="home.html" class="hover:text-white py-1">HOME</a>
+                <a href="schools.html" class="hover:text-white py-1">SCHOOLS</a>
+                <a href="admissions.html" class="hover:text-white py-1">ADMISSIONS</a>
+                <a href="careerCounselling.html" class="hover:text-white py-1">CAREER COUNSELLING</a>
+                <a href="gallery.html" class="hover:text-white py-1">GALLERY</a>
+                <a href="blogs.html" class="hover:text-white py-1">BLOGS</a>
+                <a href="about.html" class="hover:text-white py-1">ABOUT US</a>
+            </nav>
+        </div>
+
+        <div class="pt-6 border-t border-slate-800 mt-8">
+            <a href="#register" onclick="document.getElementById('mobile-menu').classList.add('translate-x-full')" class="register-btn w-full text-sm py-4">
+                Register Now
+                <span class="material-symbols-outlined text-base arrow">arrow_forward</span>
+            </a>
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+         HERO SECTION
+    =========================================== -->
+    <header class="relative pt-28 sm:pt-32 lg:pt-36 pb-16 sm:pb-20 lg:pb-24 minimal-grid overflow-hidden border-b border-gray-200/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+
+            <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-surface border border-gray-200 text-secondary text-xs tracking-wider font-bold uppercase shadow-sm mb-6">
+                <span class="w-2 h-2 rounded-full bg-signal animate-pulse"></span>
+                Saturday Robotics · Workshop 01
+            </div>
+
+            <h1 class="font-tech text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-primary leading-[1.15] max-w-4xl mx-auto mb-6">
+                How Does a Robot <span class="bg-secondary text-white px-2.5 py-0.5 rounded inline-block">Sense</span> the World?
+            </h1>
+
+            <p class="text-sm sm:text-base lg:text-lg text-gray-600 font-normal leading-relaxed max-w-2xl mx-auto mb-8">
+                Hands-on Activity: <strong class="text-primary">Obstacle Avoider Robot</strong>. Discover how robots use sensors to detect obstacles, make decisions and respond to the world around them.
+            </p>
+
+            <!-- Quick facts -->
+            <div class="grid grid-cols-3 gap-3 max-w-xl mx-auto mb-10">
+                <div class="bg-white border border-gray-200 rounded-xl px-3 py-3 shadow-sm">
+                    <span class="material-symbols-outlined text-secondary text-xl block mb-1">child_care</span>
+                    <p class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Age Group</p>
+                    <p class="font-tech text-sm sm:text-base font-bold text-primary">10–15 Years</p>
+                </div>
+                <div class="bg-white border border-gray-200 rounded-xl px-3 py-3 shadow-sm">
+                    <span class="material-symbols-outlined text-secondary text-xl block mb-1">schedule</span>
+                    <p class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Duration</p>
+                    <p class="font-tech text-sm sm:text-base font-bold text-primary">1 Hour</p>
+                </div>
+                <div class="bg-white border border-gray-200 rounded-xl px-3 py-3 shadow-sm">
+                    <span class="material-symbols-outlined text-secondary text-xl block mb-1">signal_cellular_alt_1_bar</span>
+                    <p class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Level</p>
+                    <p class="font-tech text-sm sm:text-base font-bold text-primary">Beginner</p>
+                </div>
+            </div>
+
+            <!-- BIG REGISTER BUTTON -->
+            <div class="flex flex-col items-center gap-4">
+                <a href="#register" id="hero-register" class="register-btn register-btn--xl register-btn--pulse register-btn--shine w-full sm:w-auto">
+                    <span class="material-symbols-outlined text-2xl">how_to_reg</span>
+                    <span>Register for the Workshop</span>
+                    <span class="material-symbols-outlined text-2xl arrow">arrow_downward</span>
+                </a>
+                <a href="#overview" class="text-xs font-bold uppercase tracking-wider text-gray-500 hover:text-primary transition-colors inline-flex items-center gap-1">
+                    See what students will learn
+                    <span class="material-symbols-outlined text-sm">expand_more</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- ==========================================
+         SECTION 1: WORKSHOP OVERVIEW + ROBOT ILLUSTRATION
+    =========================================== -->
+    <section id="overview" class="py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-white border-b border-gray-200 scroll-mt-16">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+
+            <div>
+                <span class="text-secondary text-xs uppercase font-extrabold tracking-widest block mb-2">Workshop Overview</span>
+                <h2 class="font-tech text-2xl sm:text-4xl lg:text-5xl font-bold text-primary mb-5">Robots Don't See Like We Do</h2>
+                <p class="text-sm sm:text-base text-gray-600 leading-relaxed mb-4">
+                    Robots cannot see or understand the world exactly like humans do. They use <strong class="text-primary">sensors</strong> to collect information about their surroundings.
+                </p>
+                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                    In this session, students will explore how robots detect obstacles and respond to their environment through a hands-on <strong class="text-primary">Obstacle Avoider Robot</strong> activity.
+                </p>
+            </div>
+
+            <!-- Animated illustration -->
+            <div class="bg-secondary rounded-2xl p-6 sm:p-8 dark-grid-pattern relative overflow-hidden" aria-hidden="true">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Live demo · Ultrasonic sensor</span>
+                    <span class="alert-blink inline-flex items-center gap-1 bg-cta text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
+                        <span class="material-symbols-outlined text-xs">warning</span> Obstacle detected
+                    </span>
+                </div>
+
+                <svg viewBox="0 0 400 170" class="w-full h-auto">
+                    <defs>
+                        <pattern id="bricks" width="22" height="16" patternUnits="userSpaceOnUse">
+                            <path d="M0 16 H22 M11 0 V8 M0 8 H22 M0 0 V8" stroke="#030712" stroke-width="1" fill="none"/>
+                        </pattern>
+                    </defs>
+                    <line x1="0" y1="150" x2="400" y2="150" stroke="#334155" stroke-width="2" stroke-dasharray="6 6"/>
+                    <rect x="330" y="40" width="44" height="110" rx="6" fill="#FA9D8E"/>
+                    <rect x="330" y="40" width="44" height="110" rx="6" fill="url(#bricks)" opacity=".35"/>
+
+                    <g class="robot-track">
+                        <rect x="40" y="78" width="110" height="56" rx="12" fill="#F8FAFC"/>
+                        <rect x="52" y="90" width="44" height="30" rx="6" fill="#1E293B"/>
+                        <circle cx="66" cy="105" r="4" fill="#52D68A"/>
+                        <circle cx="82" cy="105" r="4" fill="#52D68A"/>
+                        <line x1="74" y1="78" x2="74" y2="62" stroke="#F8FAFC" stroke-width="3"/>
+                        <circle cx="74" cy="58" r="5" fill="#FF4D30"/>
+                        <rect x="146" y="92" width="14" height="30" rx="4" fill="#94A3B8"/>
+                        <circle cx="160" cy="99" r="6" fill="#CBD5E1" stroke="#1E293B" stroke-width="2"/>
+                        <circle cx="160" cy="115" r="6" fill="#CBD5E1" stroke="#1E293B" stroke-width="2"/>
+                        <g transform="translate(170 107)">
+                            <path class="wave"    d="M0 -14 A18 18 0 0 1 0 14" fill="none" stroke="#52D68A" stroke-width="3" stroke-linecap="round"/>
+                            <path class="wave w2" d="M10 -22 A28 28 0 0 1 10 22" fill="none" stroke="#52D68A" stroke-width="3" stroke-linecap="round"/>
+                            <path class="wave w3" d="M20 -30 A38 38 0 0 1 20 30" fill="none" stroke="#52D68A" stroke-width="3" stroke-linecap="round"/>
+                        </g>
+                        <g class="wheel"><circle cx="70" cy="138" r="13" fill="#030712"/><rect x="68" y="127" width="4" height="22" fill="#475569"/></g>
+                        <g class="wheel"><circle cx="122" cy="138" r="13" fill="#030712"/><rect x="120" y="127" width="4" height="22" fill="#475569"/></g>
+                    </g>
+                </svg>
+
+                <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+                    <div class="bg-white/5 border border-white/10 rounded-lg py-2">
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-signal">Sense</p>
+                        <p class="text-[11px] text-slate-300">Sensor measures distance</p>
+                    </div>
+                    <div class="bg-white/5 border border-white/10 rounded-lg py-2">
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-signal">Process</p>
+                        <p class="text-[11px] text-slate-300">Controller decides</p>
+                    </div>
+                    <div class="bg-white/5 border border-white/10 rounded-lg py-2">
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-signal">Act</p>
+                        <p class="text-[11px] text-slate-300">Motors turn or stop</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- ==========================================
+         SECTION 2: WHAT WILL STUDENTS LEARN (MODULES)
+    =========================================== -->
+    <section id="learn" class="py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-surface border-b border-gray-200 scroll-mt-16">
+        <div class="max-w-7xl mx-auto">
+
+            <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+                <span class="text-secondary text-xs uppercase font-extrabold tracking-widest block mb-2">Learning Modules</span>
+                <h2 class="font-tech text-2xl sm:text-4xl lg:text-5xl font-bold text-primary mb-4">What Will Students Learn?</h2>
+                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                    Three steps, from understanding a single sensor to watching a robot make its own decisions.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+                <div class="minimal-card bg-white rounded-2xl p-6 sm:p-8 border border-gray-200 flex flex-col">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="w-12 h-12 rounded-xl bg-primary text-white flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl">sensors</span>
+                        </div>
+                        <span class="font-tech text-4xl font-bold text-gray-200">01</span>
+                    </div>
+                    <h3 class="font-tech text-xl font-bold text-primary mb-4">Understanding Sensors</h3>
+                    <ul class="space-y-3 text-xs sm:text-sm text-gray-600">
+                        <li class="flex gap-2.5"><span class="material-symbols-outlined text-base text-secondary shrink-0">check_circle</span>What is a sensor?</li>
+                        <li class="flex gap-2.5"><span class="material-symbols-outlined text-base text-secondary shrink-0">check_circle</span>How do sensors help robots interact with their surroundings?</li>
+                        <li class="flex gap-2.5"><span class="material-symbols-outlined text-base text-secondary shrink-0">check_circle</span>Introduction to distance / ultrasonic sensors.</li>
+                    </ul>
+                </div>
+
+                <div class="minimal-card bg-white rounded-2xl p-6 sm:p-8 border border-gray-200 flex flex-col">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="w-12 h-12 rounded-xl bg-secondary text-white flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl">radar</span>
+                        </div>
+                        <span class="font-tech text-4xl font-bold text-gray-200">02</span>
+                    </div>
+                    <h3 class="font-tech text-xl font-bold text-primary mb-4">How Robots Sense the World</h3>
+                    <ul class="space-y-3 text-xs sm:text-sm text-gray-600">
+                        <li class="flex gap-2.5"><span class="material-symbols-outlined text-base text-secondary shrink-0">check_circle</span>How a robot detects an object in front of it.</li>
+                        <li class="flex gap-2.5"><span class="material-symbols-outlined text-base text-secondary shrink-0">check_circle</span>How sensor readings help a robot make decisions.</li>
+                        <li class="flex gap-2.5"><span class="material-symbols-outlined text-base text-secondary shrink-0">check_circle</span>Understanding the connection between sensors, controllers and motors.</li>
+                    </ul>
+                </div>
+
+                <div class="minimal-card bg-secondary rounded-2xl p-6 sm:p-8 border border-secondary flex flex-col relative overflow-hidden dark-grid-pattern">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="w-12 h-12 rounded-xl bg-signal/20 border border-signal/40 text-signal flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl">precision_manufacturing</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded bg-cta text-[10px] font-extrabold text-white uppercase tracking-wider">Hands-on Activity</span>
+                    </div>
+                    <h3 class="font-tech text-xl font-bold text-white mb-4">Obstacle Avoider Robot</h3>
+                    <ul class="space-y-3 text-xs sm:text-sm text-slate-300">
+                        <li class="flex gap-2.5"><span class="material-symbols-outlined text-base text-signal shrink-0">check_circle</span>Understand the robot's components and their functions.</li>
+                        <li class="flex gap-2.5"><span class="material-symbols-outlined text-base text-signal shrink-0">check_circle</span>Explore how the robot detects an obstacle.</li>
+                        <li class="flex gap-2.5"><span class="material-symbols-outlined text-base text-signal shrink-0">check_circle</span>Observe how the robot changes direction or stops when an obstacle is detected.</li>
+                        <li class="flex gap-2.5"><span class="material-symbols-outlined text-base text-signal shrink-0">check_circle</span>Understand the basic logic behind obstacle avoidance.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="mt-12 bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+                <div>
+                    <h3 class="font-tech text-xl sm:text-2xl font-bold text-primary">Want your child to build this understanding?</h3>
+                    <p class="text-sm text-gray-600 mt-1">Beginner friendly. No prior robotics experience needed.</p>
+                </div>
+                <a href="#register" class="register-btn text-sm px-8 py-4 shrink-0 w-full md:w-auto">
+                    Register Now
+                    <span class="material-symbols-outlined text-lg arrow">arrow_forward</span>
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- ==========================================
+         SECTION 3: THE BIG IDEA
+    =========================================== -->
+    <section id="big-idea" class="py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-white border-b border-gray-200">
+        <div class="max-w-7xl mx-auto">
+
+            <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+                <span class="text-secondary text-xs uppercase font-extrabold tracking-widest block mb-2">The Big Idea</span>
+                <h2 class="font-tech text-2xl sm:text-4xl lg:text-5xl font-bold text-primary mb-4">Sense. Process. Act.</h2>
+                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                    A robot senses its surroundings, processes information and takes action. This is how robots interact with the world around them!
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10 max-w-5xl mx-auto">
+                <div class="relative p-6 sm:p-8 rounded-2xl bg-surface border border-gray-200 text-center">
+                    <span class="w-14 h-14 mx-auto rounded-2xl bg-primary text-white flex items-center justify-center mb-4">
+                        <span class="material-symbols-outlined text-3xl">sensors</span>
+                    </span>
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-gray-400">Step 1</span>
+                    <h3 class="font-tech text-xl font-bold text-primary mt-1 mb-2">Sense</h3>
+                    <p class="text-gray-600 text-xs sm:text-sm leading-relaxed">The sensor collects information about the surroundings, like how far away an object is.</p>
+                    <span class="material-symbols-outlined flow-arrow hidden md:block text-3xl text-gray-300">arrow_forward</span>
+                </div>
+                <div class="relative p-6 sm:p-8 rounded-2xl bg-surface border border-gray-200 text-center">
+                    <span class="w-14 h-14 mx-auto rounded-2xl bg-secondary text-white flex items-center justify-center mb-4">
+                        <span class="material-symbols-outlined text-3xl">memory</span>
+                    </span>
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-gray-400">Step 2</span>
+                    <h3 class="font-tech text-xl font-bold text-primary mt-1 mb-2">Process</h3>
+                    <p class="text-gray-600 text-xs sm:text-sm leading-relaxed">The controller reads the sensor values and decides what the robot should do next.</p>
+                    <span class="material-symbols-outlined flow-arrow hidden md:block text-3xl text-gray-300">arrow_forward</span>
+                </div>
+                <div class="relative p-6 sm:p-8 rounded-2xl bg-secondary border border-secondary text-center">
+                    <span class="w-14 h-14 mx-auto rounded-2xl bg-signal/20 border border-signal/40 text-signal flex items-center justify-center mb-4">
+                        <span class="material-symbols-outlined text-3xl">settings_motion_mode</span>
+                    </span>
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Step 3</span>
+                    <h3 class="font-tech text-xl font-bold text-white mt-1 mb-2">Act</h3>
+                    <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">The motors carry out the decision: the robot stops or changes direction.</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- ==========================================
+         SECTION 4: STUDENT TAKEAWAYS
+    =========================================== -->
+    <section id="takeaways" class="py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-surface border-b border-gray-200">
+        <div class="max-w-7xl mx-auto">
+
+            <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+                <span class="text-secondary text-xs uppercase font-extrabold tracking-widest block mb-2">Student Takeaways</span>
+                <h2 class="font-tech text-2xl sm:text-4xl lg:text-5xl font-bold text-primary mb-4">By the End of the Session, Students Can…</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div class="minimal-card bg-white rounded-xl p-6 border border-gray-200 flex gap-4 items-start">
+                    <span class="w-9 h-9 rounded-full bg-primary text-white font-tech font-bold text-xs flex items-center justify-center shrink-0">1</span>
+                    <p class="text-sm text-gray-700 font-medium leading-relaxed">Explain what a sensor is and why robots need sensors.</p>
+                </div>
+                <div class="minimal-card bg-white rounded-xl p-6 border border-gray-200 flex gap-4 items-start">
+                    <span class="w-9 h-9 rounded-full bg-primary text-white font-tech font-bold text-xs flex items-center justify-center shrink-0">2</span>
+                    <p class="text-sm text-gray-700 font-medium leading-relaxed">Understand how an ultrasonic sensor detects nearby objects.</p>
+                </div>
+                <div class="minimal-card bg-white rounded-xl p-6 border border-gray-200 flex gap-4 items-start">
+                    <span class="w-9 h-9 rounded-full bg-primary text-white font-tech font-bold text-xs flex items-center justify-center shrink-0">3</span>
+                    <p class="text-sm text-gray-700 font-medium leading-relaxed">Describe how a robot uses sensor input to make decisions.</p>
+                </div>
+                <div class="minimal-card bg-white rounded-xl p-6 border border-gray-200 flex gap-4 items-start">
+                    <span class="w-9 h-9 rounded-full bg-primary text-white font-tech font-bold text-xs flex items-center justify-center shrink-0">4</span>
+                    <p class="text-sm text-gray-700 font-medium leading-relaxed">Identify the role of the controller and motors in robot movement.</p>
+                </div>
+                <div class="minimal-card bg-white rounded-xl p-6 border border-gray-200 flex gap-4 items-start">
+                    <span class="w-9 h-9 rounded-full bg-primary text-white font-tech font-bold text-xs flex items-center justify-center shrink-0">5</span>
+                    <p class="text-sm text-gray-700 font-medium leading-relaxed">Explain the basic working logic of an obstacle avoiding robot.</p>
+                </div>
+                <div class="minimal-card bg-white rounded-xl p-6 border border-gray-200 flex gap-4 items-start">
+                    <span class="w-9 h-9 rounded-full bg-secondary text-white font-tech font-bold text-xs flex items-center justify-center shrink-0">6</span>
+                    <p class="text-sm text-gray-700 font-medium leading-relaxed">Relate the concept to real-world applications such as <strong class="text-primary">autonomous vehicles</strong> and <strong class="text-primary">robotic navigation</strong>.</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- ==========================================
+         SECTION 5: REGISTRATION FORM (ZOHO CRM WEB-TO-LEAD)
+    =========================================== -->
+    <section id="register" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-primary dark-grid-pattern relative overflow-hidden scroll-mt-16">
+        <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[700px] rounded-full bg-cta/20 blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-2xl mx-auto relative z-10">
+
+            <div class="text-center mb-10">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-white text-xs tracking-wider font-bold uppercase mb-5">
+                    <span class="w-2 h-2 rounded-full bg-signal animate-pulse"></span>
+                    Seats are limited
+                </span>
+                <h2 class="font-tech text-3xl sm:text-5xl font-bold text-white mb-4 leading-tight">
+                    Register for <span class="text-signal">Workshop 01</span>
+                </h2>
+                <p class="text-gray-400 text-sm sm:text-base max-w-lg mx-auto leading-relaxed">
+                    Fill in the details below. Our team will contact you to confirm the registration.
+                </p>
+            </div>
+
+            <div class="bg-white p-6 sm:p-10 rounded-2xl card-static">
+
+                <!-- SUCCESS STATE -->
+                <div id="reg-success" class="hidden text-center py-10">
+                    <div class="w-20 h-20 mx-auto rounded-full bg-signal/20 border-2 border-signal flex items-center justify-center mb-6">
+                        <span class="material-symbols-outlined text-5xl text-emerald-600">task_alt</span>
+                    </div>
+                    <h3 class="font-tech text-2xl sm:text-3xl font-bold text-primary mb-3">Registration received!</h3>
+                    <p class="text-sm text-gray-600 max-w-md mx-auto leading-relaxed mb-8">
+                        Thank you, <strong id="reg-success-name" class="text-primary">there</strong>. Our team will reach out on <strong id="reg-success-mobile" class="text-primary"></strong> to confirm the workshop slot.
+                    </p>
+                    <button type="button" onclick="location.reload()" class="bg-white border border-gray-300 text-primary font-bold px-6 py-3 rounded-md text-xs uppercase tracking-wider hover:border-primary transition-all">Register Another Child</button>
+                </div>
+
+                <!-- ============ ZOHO CRM WEB FORM START ============ -->
+                <div id='crmWebToEntityForm' class='crmWebToEntityForm'>
+
+                    <!-- Zoho response loads in this hidden frame so the visitor stays on the page -->
+                    <iframe name="zohoRegFrame" id="zohoRegFrame" title="Registration submission" style="display:none;"></iframe>
+
+                    <form id='webform1436762000000719041' action='https://crm.zoho.in/crm/WebToLeadForm' name=WebToLeads1436762000000719041 method='POST' target='zohoRegFrame' onSubmit='javascript:document.charset="UTF-8"; if (window.UniFirstReg && !window.UniFirstReg.prepare()) { return false; } return checkMandatory1436762000000719041()' accept-charset='UTF-8' novalidate>
+
+                        <!-- ===== Zoho hidden fields: Do not remove ===== -->
+                        <input type='text' style='display:none;' name='xnQsjsdp' value='b650b7336c5a186732e5597ab246df7d4b4ea2b14160fa60d6ec25e700df855d'>
+                        <input type='hidden' name='zc_gad' id='zc_gad' value=''>
+                        <input type='text' style='display:none;' name='xmIwtLD' value='545aec26584154a7a4154fc31b9ef40d164df62c5cdb344de0262edda9c8cf05eab455c5d7438780a7681f56993ca786'>
+                        <input type='text' style='display:none;' name='actionType' value='TGVhZHM='>
+                        <input type='text' style='display:none;' name='returnURL' value='null'>
+                        <!-- Do not remove this code. -->
+                        <style>
+                            #crmWebToEntityForm{ text-align: left; }
+                            #crmWebToEntityForm *{ direction: ltr; }
+                            .zcwf_lblLeft .wfrm_fld_dpNn{ display: none; }
+                        </style>
+
+                        <!-- ========== STUDENT ========== -->
+                        <div class="flex items-center gap-3 mb-5">
+                            <span class="w-8 h-8 rounded-lg bg-secondary text-signal flex items-center justify-center">
+                                <span class="material-symbols-outlined text-lg">school</span>
+                            </span>
+                            <h3 class="font-tech text-lg font-bold text-primary">Student Details</h3>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
+                            <!-- Student Name -> Zoho "Last Name" (mandatory) -->
+                            <div class="sm:col-span-2">
+                                <label for='Last_Name' class="reg-label">Student Name <span class="req">*</span></label>
+                                <input type='text' id='Last_Name' class="reg-input" aria-required='true' aria-label='Last Name' name='Last Name' aria-valuemax='80' maxlength='80' placeholder="Child's full name" autocomplete="off">
+                                <p class="reg-error" data-for="Last_Name">Please enter the student's name.</p>
+                            </div>
+
+                            <!-- Student Age -> Zoho LEADCF53 (custom dropdown) -->
+                            <div>
+                                <span class="reg-label" id="age_label">Student Age <span class="req">*</span></span>
+                                <div class="cdd" data-target="LEADCF53">
+                                    <input type="text" id="LEADCF53" name="LEADCF53" aria-label="LEADCF53" aria-valuemax="9" maxlength="9" style="display:none;" value="" oninput="restrictNumber1436762000000719041(this, '0-9.,-')">
+                                    <button type="button" class="cdd-btn reg-input" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="age_label">
+                                        <span class="cdd-label is-placeholder">Select age</span>
+                                        <span class="material-symbols-outlined cdd-icon">expand_more</span>
+                                    </button>
+                                    <ul class="cdd-list" role="listbox" aria-labelledby="age_label">
+                                        <li class="cdd-opt" role="option" data-value="10">10 years</li>
+                                        <li class="cdd-opt" role="option" data-value="11">11 years</li>
+                                        <li class="cdd-opt" role="option" data-value="12">12 years</li>
+                                        <li class="cdd-opt" role="option" data-value="13">13 years</li>
+                                        <li class="cdd-opt" role="option" data-value="14">14 years</li>
+                                        <li class="cdd-opt" role="option" data-value="15">15 years</li>
+                                    </ul>
+                                </div>
+                                <p class="reg-error" data-for="LEADCF53">Please select an age.</p>
+                            </div>
+                        </div>
+
+                        <!-- ========== PARENT ========== -->
+                        <div class="flex items-center gap-3 mb-5 pt-6 border-t border-gray-100">
+                            <span class="w-8 h-8 rounded-lg bg-secondary text-signal flex items-center justify-center">
+                                <span class="material-symbols-outlined text-lg">family_restroom</span>
+                            </span>
+                            <h3 class="font-tech text-lg font-bold text-primary">Parent Details</h3>
+                        </div>
+
+                        <!-- Parent Name -> Zoho LEADCF8 -->
+                        <div class="mb-5">
+                            <label for='LEADCF8' class="reg-label">Parent Name <span class="req">*</span></label>
+                            <input type='text' id='LEADCF8' class="reg-input" aria-label='LEADCF8' name='LEADCF8' aria-valuemax='255' maxlength='255' placeholder="Full name" autocomplete="name">
+                            <p class="reg-error" data-for="LEADCF8">Please enter the parent's name.</p>
+                        </div>
+
+                        <!-- Relation -> Zoho LEADCF9 (filled on submit) -->
+                        <fieldset class="mb-5">
+                            <legend class="reg-label">Relation <span class="req">*</span></legend>
+                            <div class="opt-group grid grid-cols-3 gap-3" id="q_relation">
+                                <label class="opt-card"><input type="radio" form="reg-extra" name="_q_relation" value="Father"><span><span class="material-symbols-outlined">man</span>Father</span></label>
+                                <label class="opt-card"><input type="radio" form="reg-extra" name="_q_relation" value="Mother"><span><span class="material-symbols-outlined">woman</span>Mother</span></label>
+                                <label class="opt-card"><input type="radio" form="reg-extra" name="_q_relation" value="Gaurdian"><span><span class="material-symbols-outlined">shield_person</span>Guardian</span></label>
+                            </div>
+                            <p class="reg-error" data-for="q_relation">Please select your relation to the student.</p>
+                        </fieldset>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8">
+                            <!-- Email -->
+                            <div>
+                                <label for='Email' class="reg-label">Email Address <span class="req">*</span></label>
+                                <input type='text' ftype='email' autocomplete='email' id='Email' class="reg-input" aria-label='Email' name='Email' aria-valuemax='100' crmlabel='' maxlength='100' placeholder="name@example.com">
+                                <p class="reg-error" data-for="Email">Please enter a valid email address.</p>
+                            </div>
+                            <!-- Phone -> Zoho Mobile -->
+                            <div>
+                                <label for='Mobile' class="reg-label">Phone Number <span class="req">*</span></label>
+                                <div class="flex">
+                                    <span class="inline-flex items-center px-3 rounded-l-[0.6rem] border border-r-0 border-gray-300 bg-slate-100 text-xs font-bold text-slate-600">+91</span>
+                                    <input type='tel' id='Mobile' class="reg-input !rounded-l-none" aria-label='Mobile' name='Mobile' aria-valuemax='30' maxlength='30' placeholder="10-digit mobile number" inputmode="numeric" autocomplete="tel-national">
+                                </div>
+                                <p class="reg-error" data-for="Mobile">Please enter a valid 10-digit phone number.</p>
+                            </div>
+                        </div>
+
+                        <!-- Attended before -> Zoho LEADCF10 (filled on submit) -->
+                        <fieldset class="mb-8 pt-6 border-t border-gray-100">
+                            <legend class="reg-label pt-6">Has your child attended a robotics workshop before? <span class="req">*</span></legend>
+                            <div class="opt-group grid grid-cols-2 gap-3" id="q_attended">
+                                <label class="opt-card"><input type="radio" form="reg-extra" name="_q_attended" value="Yes"><span><span class="material-symbols-outlined">check_circle</span>Yes</span></label>
+                                <label class="opt-card"><input type="radio" form="reg-extra" name="_q_attended" value="No"><span><span class="material-symbols-outlined">cancel</span>No</span></label>
+                            </div>
+                            <p class="reg-error" data-for="q_attended">Please choose Yes or No.</p>
+                        </fieldset>
+
+                        <!-- ===== Zoho picklists, set automatically (never shown) ===== -->
+                        <div style="display:none;" aria-hidden="true">
+                            <select id='LEADCF9' onChange='addAriaSelected1436762000000719041()' aria-label='LEADCF9' name='LEADCF9' tabindex="-1">
+                                <option value='-None-'>-None-</option>
+                                <option value='Mother'>Mother</option>
+                                <option value='Father'>Father</option>
+                                <option value='Gaurdian'>Gaurdian</option>
+                            </select>
+                            <select id='LEADCF10' onChange='addAriaSelected1436762000000719041()' aria-label='LEADCF10' name='LEADCF10' tabindex="-1">
+                                <option value='-None-'>-None-</option>
+                                <option value='Yes'>Yes</option>
+                                <option value='No'>No</option>
+                            </select>
+                            <select id='Lead_Source' onChange='addAriaSelected1436762000000719041()' aria-label='Lead Source' name='Lead Source' tabindex="-1">
+                                <option value='-None-'>-None-</option>
+                                <option selected value='Website'>Website</option>
+                                <option value='Google Ads'>Google Ads</option>
+                                <option value='Instagram'>Instagram</option>
+                                <option value='Facebook'>Facebook</option>
+                                <option value='WhatsApp'>WhatsApp</option>
+                                <option value='Phone Call'>Phone Call</option>
+                                <option value='Referral'>Referral</option>
+                                <option value='Event'>Event</option>
+                                <option value='Walk-in'>Walk-in</option>
+                            </select>
+                            <select id='LEADCF3' onChange='addAriaSelected1436762000000719041()' aria-label='LEADCF3' name='LEADCF3' tabindex="-1">
+                                <option value='-None-'>-None-</option>
+                                <option value='Student'>Student</option>
+                                <option selected value='Parent'>Parent</option>
+                                <option value='School'>School</option>
+                                <option value='College'>College</option>
+                                <option value='Other'>Other</option>
+                            </select>
+                        </div>
+                        <!-- Honeypot (spam protection) – Do not remove -->
+                        <input type='text' type='hidden' style='display: none;' name='aG9uZXlwb3Q' value='' />
+
+                        <!-- BIG SUBMIT BUTTON -->
+                        <button type='submit' id='formsubmit' class='formsubmit register-btn register-btn--xl register-btn--shine w-full' aria-label='Submit' title='Submit'>
+                            <span class="material-symbols-outlined text-2xl">how_to_reg</span>
+                            <span>Complete Registration</span>
+                        </button>
+                        <p id="reg-submit-error" class="hidden text-xs font-semibold text-center text-[#E0331A] mt-3">Please fix the highlighted fields above.</p>
+                        <p class="text-[11px] text-gray-500 text-center mt-4">All fields marked <span class="text-cta font-bold">*</span> are required. Your details are used only to manage this registration.</p>
+
+                        <!-- ===== Zoho CRM scripts: Do not remove ===== -->
+                        <script>
+                            function addAriaSelected1436762000000719041(){
+                                var optionElem = event.target;
+                                var previousSelectedOption = optionElem.querySelector('[aria-selected=true]');
+                                if (previousSelectedOption) {
+                                    previousSelectedOption.removeAttribute('aria-selected');
+                                }
+                                optionElem.querySelectorAll('option')[optionElem.selectedIndex].ariaSelected = 'true';
+                            }
+                            function validateEmail1436762000000719041(){
+                                var form = document.forms['WebToLeads1436762000000719041'];
+                                var emailFld = form.querySelectorAll('[ftype=email]');
+                                var i;
+                                for(i = 0; i < emailFld.length; i++ ) {
+                                    var emailVal = emailFld[i].value;
+                                    if ((emailVal.replace(/^\s+|\s+$/g,'')).length != 0) {
+                                        var atpos = emailVal.indexOf('@');
+                                        var dotpos = emailVal.lastIndexOf('.');
+                                        if(atpos < 1 || dotpos < atpos + 2 || dotpos + 2 >= emailVal.length) {
+                                            alert('Please enter a valid email address. ');
+                                            emailFld[i].focus();
+                                            return false;
+                                        }
+                                    }
+                                }
+                                return true;
+                            }
+                            function restrictNumber1436762000000719041(el, chars){
+                                var val = el.value;
+                                var allowed = val.replace(new RegExp('[^' + chars + ']', 'g'), '');
+                                if (allowed != val) {
+                                    var pos = el.selectionStart-(val.length-allowed.length);
+                                    el.value = allowed;
+                                    try{
+                                        el.setSelectionRange(pos, pos);
+                                    } catch (e){}
+                                }
+                            }
+                            function checkMandatory1436762000000719041(isAjax){
+                                var mndFileds = new Array('Last Name');
+                                var fldLangVal = new Array('Last Name');
+                                for (i = 0; i < mndFileds.length; i++ ) {
+                                    var fieldObj = document.forms['WebToLeads1436762000000719041'][mndFileds[i]];
+                                    if (fieldObj) {
+                                        if(((fieldObj.value).replace(/^\s+|\s+$/g,'')).length == 0) {
+                                            if (fieldObj.type == 'file') {
+                                                alert('Please select a file to upload.');
+                                                fieldObj.focus();
+                                                return false;
+                                            }
+                                            alert(fldLangVal[i] + ' cannot be empty.');
+                                            fieldObj.focus();
+                                            return false;
+                                        } else if (fieldObj.nodeName == 'SELECT') {
+                                            if (fieldObj.options[fieldObj.selectedIndex].value == '-None-') {
+                                                alert(fldLangVal[i] + ' cannot be none.');
+                                                fieldObj.focus();
+                                                return false;
+                                            }
+                                        } else if (fieldObj.type == 'checkbox') {
+                                            if (fieldObj.checked == false) {
+                                                alert('Please accept  ' + fldLangVal[i]);
+                                                fieldObj.focus();
+                                                return false;
+                                            }
+                                        }
+                                        try{
+                                            if (fieldObj.name == 'Last Name') {
+                                                name = fieldObj.value;
+                                            }
+                                        } catch (e){}
+                                    }
+                                }
+                                if ( !validateEmail1436762000000719041() ) {
+                                    return false;
+                                }
+                                var urlparams = new URLSearchParams(window.location.search);
+                                if (urlparams.has('service') && (urlparams.get('service') === 'smarturl')) {
+                                    var webform = document.getElementById('webform1436762000000719041');
+                                    var service = urlparams.get('service');
+                                    var smarturlfield = document.createElement('input');
+                                    smarturlfield.setAttribute('type', 'hidden');
+                                    smarturlfield.setAttribute('value', service);
+                                    smarturlfield.setAttribute('name', 'service');
+                                    webform.appendChild(smarturlfield);
+                                }
+                                document.querySelector('.crmWebToEntityForm .formsubmit').setAttribute('disabled', true);
+                                // Added for this page: tells the page script the form was sent to Zoho
+                                if (window.UniFirstReg) { window.UniFirstReg.sent(); }
+                            }
+                            _wFa_ajax_will_be_replaced = false;
+                            if (typeof _wfa_fstprtcken == 'undefined') {
+                                _wfa_fstprtcken = {};
+                            }
+                            _wfa_fstprtcken[1436762000000719041] = true;
+                            function tooltipShow1436762000000719041(el){
+                                var tooltip = el.nextElementSibling;
+                                var tooltipDisplay = tooltip.style.display;
+                                if (tooltipDisplay == 'none') {
+                                    var allTooltip = document.getElementsByClassName('zcwf_tooltip_over');
+                                    for (i = 0; i < allTooltip.length; i++ ) {
+                                        allTooltip[i].style.display = 'none';
+                                    }
+                                    tooltip.style.display = 'block';
+                                } else {
+                                    tooltip.style.display = 'none';
+                                }
+                            }
+                        </script>
+                        <!-- Do not remove this --- Analytics Tracking code starts -->
+                        <script id='wf_anal' src='https://crm.zohopublic.in/crm/WebFormAnalyticsServeServlet?rid=a289e78eb8c1c87b8ee05254cc64c56e6b73b49fc4bd2915eab1a503ec01937be63c77e384d41f63b5e544b9195e828cgid6e063bd82d731542615cc422e2e5769cee4e8b6a8e15edde8afe7d43646dc4abgide2cf61c7cfac0e287e140fb5f3f18e3d2f814cc3cc5559c301d711543cfefdd5giddebccfeea096e31479c1833322b6fb616f8d00b999452472662586da280335f3&tw=b60b51cd463f681c9f6c742326bd55805090ebbe0eb0a2b390116e1a36775bfd&version=v2'></script>
+                        <!-- Do not remove this --- Analytics Tracking code ends. -->
+                    </form>
+                </div>
+                <!-- ============ ZOHO CRM WEB FORM END ============ -->
+
+            </div>
+        </div>
+    </section>
+
+
+    <!-- FOOTER (UniFirst) -->
+    <footer class="bg-brand-dark text-slate-400 pt-16 pb-28 sm:pb-8 px-4 sm:px-6 lg:px-8 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 mb-12">
+
+            <div class="lg:col-span-2 space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden bg-white/10 border border-white/20 flex items-center justify-center shrink-0 shadow-md">
+                        <img src="./Images/NaviBar&Footer/Logo.jpeg" alt="UniFirst Logo" class="w-full h-full object-cover">
+                    </div>
+                    <span class="font-tech text-base font-bold text-white tracking-tight">UniFirst Robotics</span>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed max-w-sm">
+                    Empowering the next generation of engineers and innovators through world-class STEM curriculum, robotics hardware, and expert academic mentorship.
+                </p>
+                <div class="flex items-center gap-3 pt-2">
+                    <a href="https://www.facebook.com/unifirstrobotics" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-brand-green hover:text-brand-dark text-slate-300 flex items-center justify-center transition-colors shadow-sm text-sm"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="https://x.com/ufrblr" target="_blank" rel="noopener noreferrer" aria-label="X / Twitter" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-brand-green hover:text-brand-dark text-slate-300 flex items-center justify-center transition-colors shadow-sm text-sm"><i class="fa-brands fa-x-twitter"></i></a>
+                    <a href="https://www.linkedin.com/company/unifirst-robotics/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-brand-green hover:text-brand-dark text-slate-300 flex items-center justify-center transition-colors shadow-sm text-sm"><i class="fa-brands fa-linkedin-in"></i></a>
+                    <a href="https://www.youtube.com/channel/UCVcR1qDq-Xp-SfqozXcU9Gw" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-brand-green hover:text-brand-dark text-slate-300 flex items-center justify-center transition-colors shadow-sm text-sm"><i class="fa-brands fa-youtube"></i></a>
+                    <a href="https://www.instagram.com/unifirst_robotics/?utm_medium=copy_link" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-brand-green hover:text-brand-dark text-slate-300 flex items-center justify-center transition-colors shadow-sm text-sm"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <h4 class="font-tech text-xs font-bold text-white uppercase tracking-wider">Programs</h4>
+                <ul class="space-y-2 text-xs">
+                    <li><a href="schools.html" class="hover:text-white transition-colors">School STEM Labs</a></li>
+                    <li><a href="schools.html#bootcamps" class="hover:text-white transition-colors">College Bootcamps</a></li>
+                    <li><a href="schools.html#competitions" class="hover:text-white transition-colors">Robotics Competitions</a></li>
+                    <li><a href="schools.html#faculty" class="hover:text-white transition-colors">Faculty Development</a></li>
+                </ul>
+            </div>
+
+            <div class="space-y-3">
+                <h4 class="font-tech text-xs font-bold text-white uppercase tracking-wider">Advisory</h4>
+                <ul class="space-y-2 text-xs">
+                    <li><a href="admissions.html" class="hover:text-white transition-colors">UG Admissions</a></li>
+                    <li><a href="admissions.html" class="hover:text-white transition-colors">PG Overseas</a></li>
+                    <li><a href="careerCounselling.html" class="hover:text-white transition-colors">Career Counselling</a></li>
+                    <li><a href="careerCounselling.html#professionals" class="hover:text-white transition-colors">Working Professionals</a></li>
+                </ul>
+            </div>
+
+            <div class="space-y-3">
+                <h4 class="font-tech text-xs font-bold text-white uppercase tracking-wider">Company</h4>
+                <ul class="space-y-2 text-xs">
+                    <li><a href="about.html" class="hover:text-white transition-colors">About Us</a></li>
+                    <li><a href="gallery.html" class="hover:text-white transition-colors">Gallery</a></li>
+                    <li><a href="blogs.html" class="hover:text-white transition-colors">Blogs & News</a></li>
+                    <li><a href="contact.html" class="hover:text-white transition-colors">Contact Support</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto pt-8 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+            <p>© 2026 UniFirst Robotics. All Rights Reserved.</p>
+            <div class="flex gap-6">
+                <a href="#" class="hover:text-slate-400 transition-colors">Privacy Policy</a>
+                <a href="#" class="hover:text-slate-400 transition-colors">Terms of Service</a>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- FLOATING WHATSAPP COMMUNITY BUTTON -->
+    <a href="https://chat.whatsapp.com/your-community-invite-link"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="Join the community on WhatsApp"
+       class="fixed bottom-20 sm:bottom-24 right-4 sm:right-6 z-40 inline-flex items-center gap-2.5 bg-[#25D366] text-white px-4 py-3 rounded-full shadow-xl hover:bg-[#20bd5a] hover:scale-105 transition-all duration-300">
+        <i class="fa-brands fa-whatsapp text-2xl leading-none shrink-0" aria-hidden="true"></i>
+        <span class="text-xs font-bold tracking-wide">Join the community</span>
+    </a>
+
+    <!-- FLOATING REGISTER BUTTON -->
+    <div id="floating-register" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-40">
+        <a href="#register" class="register-btn register-btn--shine w-full sm:w-auto text-sm px-7 py-4 shadow-2xl">
+            <span class="material-symbols-outlined text-xl">how_to_reg</span>
+            Register for Workshop 01
+            <span class="material-symbols-outlined text-lg arrow">arrow_downward</span>
+        </a>
+    </div>
+
+
+    <!-- ==========================================
+         PAGE SCRIPTS
+         Everything is wrapped in one private block, so it cannot clash
+         with jQuery ($) or any other script your website/theme loads.
+         Only one name is shared with the page: window.UniFirstReg
+    =========================================== -->
+    <script>
+    (function () {
+        'use strict';
+
+        /* ================= SETTINGS ================= */
+        // TESTING ONLY: set to true to open Zoho's real response in a new tab
+        // after submitting (shows Zoho's success / error message).
+        // Set back to false before going live.
+        var SHOW_ZOHO_RESPONSE = false;
+
+        // If Zoho does not answer within this time, show an error and re-enable the button.
+        var SUBMIT_TIMEOUT_MS = 20000;
+
+        var FORM_ID = 'webform1436762000000719041';
+
+        /* ================= HELPERS ================= */
+        function byId(id) { return document.getElementById(id); }
+        function fieldVal(id) { var el = byId(id); return el ? (el.value || '').trim() : ''; }
+        function radioVal(name) {
+            var el = document.querySelector('input[name="' + name + '"]:checked');
+            return el ? el.value : '';
+        }
+        function visualFor(id) {
+            var el = byId(id);
+            if (!el) return null;
+            var cdd = el.closest ? el.closest('.cdd') : null;
+            return cdd ? cdd.querySelector('.cdd-btn') : el;
+        }
+        function setError(id, show) {
+            var msg = document.querySelector('.reg-error[data-for="' + id + '"]');
+            var v = visualFor(id);
+            if (msg) msg.classList.toggle('show', show);
+            if (v && (v.classList.contains('reg-input') || v.classList.contains('opt-group'))) v.classList.toggle('has-error', show);
+        }
+
+        /* ================= FLOATING REGISTER BUTTON ================= */
+        (function () {
+            var floating = byId('floating-register');
+            var hero = byId('hero-register');
+            var formSection = byId('register');
+            if (!floating || !hero || !formSection) return;
+            if (!('IntersectionObserver' in window)) { floating.classList.add('show'); return; }
+            var heroVisible = true, formVisible = false;
+            function update() { floating.classList.toggle('show', !heroVisible && !formVisible); }
+            new IntersectionObserver(function (e) { heroVisible = e[0].isIntersecting; update(); }).observe(hero);
+            new IntersectionObserver(function (e) { formVisible = e[0].isIntersecting; update(); }, { threshold: 0.15 }).observe(formSection);
+        })();
+
+        /* ================= CUSTOM DROPDOWN ================= */
+        (function () {
+            var all = [];
+            function closeAll(except) { all.forEach(function (d) { if (d !== except) d.close(); }); }
+
+            function initDropdown(root) {
+                var btn = root.querySelector('.cdd-btn');
+                var list = root.querySelector('.cdd-list');
+                var label = root.querySelector('.cdd-label');
+                var hidden = byId(root.getAttribute('data-target'));
+                var opts = Array.prototype.slice.call(root.querySelectorAll('.cdd-opt'));
+                var active = -1;
+                var api = {};
+
+                opts.forEach(function (o, i) {
+                    o.id = root.getAttribute('data-target') + '_opt_' + i;
+                    o.setAttribute('aria-selected', 'false');
+                    o.insertAdjacentHTML('beforeend', '<span class="material-symbols-outlined cdd-check">check</span>');
+                });
+
+                function setActive(i) {
+                    if (active > -1) opts[active].classList.remove('is-active');
+                    active = Math.max(0, Math.min(opts.length - 1, i));
+                    opts[active].classList.add('is-active');
+                    list.setAttribute('aria-activedescendant', opts[active].id);
+                    opts[active].scrollIntoView({ block: 'nearest' });
+                }
+                function open() {
+                    closeAll(api);
+                    root.classList.add('open');
+                    btn.setAttribute('aria-expanded', 'true');
+                    var sel = -1;
+                    opts.forEach(function (o, i) { if (o.getAttribute('aria-selected') === 'true') sel = i; });
+                    setActive(sel > -1 ? sel : 0);
+                }
+                function close() {
+                    root.classList.remove('open');
+                    btn.setAttribute('aria-expanded', 'false');
+                }
+                function choose(i) {
+                    opts.forEach(function (o) { o.setAttribute('aria-selected', 'false'); });
+                    opts[i].setAttribute('aria-selected', 'true');
+                    hidden.value = opts[i].getAttribute('data-value');
+                    label.textContent = opts[i].firstChild.textContent.trim();
+                    label.classList.remove('is-placeholder');
+                    setError(root.getAttribute('data-target'), false);
+                    close();
+                    btn.focus();
+                }
+
+                btn.addEventListener('click', function () { root.classList.contains('open') ? close() : open(); });
+                btn.addEventListener('keydown', function (e) {
+                    var isOpen = root.classList.contains('open');
+                    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        if (!isOpen) open(); else setActive(active + (e.key === 'ArrowDown' ? 1 : -1));
+                    } else if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        if (isOpen && active > -1) choose(active); else open();
+                    } else if (e.key === 'Escape' || e.key === 'Tab') {
+                        close();
+                    } else if (e.key && e.key.length === 1 && /\S/.test(e.key)) {
+                        var k = e.key.toLowerCase();
+                        for (var n = 0; n < opts.length; n++) {
+                            var idx = (active + 1 + n) % opts.length;
+                            if (opts[idx].textContent.trim().toLowerCase().indexOf(k) === 0) {
+                                if (!isOpen) open();
+                                setActive(idx);
+                                break;
+                            }
+                        }
+                    }
+                });
+                opts.forEach(function (o, i) {
+                    o.addEventListener('mousedown', function (e) { e.preventDefault(); });
+                    o.addEventListener('click', function () { choose(i); });
+                    o.addEventListener('mousemove', function () { if (active !== i) setActive(i); });
+                });
+
+                api.close = close;
+                return api;
+            }
+
+            Array.prototype.forEach.call(document.querySelectorAll('.cdd'), function (el) { all.push(initDropdown(el)); });
+            document.addEventListener('click', function (e) {
+                if (!(e.target.closest && e.target.closest('.cdd'))) closeAll(null);
+            });
+        })();
+
+        /* ================= REGISTRATION ================= */
+        var waitingForZoho = false;
+        var timeoutId = null;
+
+        function prepare() {
+            var firstInvalid = null;
+            function check(id, ok) {
+                setError(id, !ok);
+                if (!ok && !firstInvalid) firstInvalid = visualFor(id);
+            }
+
+            var mobileDigits = fieldVal('Mobile').replace(/\D/g, '');
+            if (mobileDigits.length === 12 && mobileDigits.indexOf('91') === 0) mobileDigits = mobileDigits.slice(2);
+            if (mobileDigits.length === 11 && mobileDigits.charAt(0) === '0') mobileDigits = mobileDigits.slice(1);
+
+            check('Last_Name', fieldVal('Last_Name') !== '');
+            check('LEADCF53', fieldVal('LEADCF53') !== '');
+            check('LEADCF8', fieldVal('LEADCF8') !== '');
+            check('q_relation', radioVal('_q_relation') !== '');
+            check('Email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(fieldVal('Email')));
+            check('Mobile', /^[6-9]\d{9}$/.test(mobileDigits));
+            check('q_attended', radioVal('_q_attended') !== '');
+
+            var submitErr = byId('reg-submit-error');
+            submitErr.textContent = 'Please fix the highlighted fields above.';
+            submitErr.classList.toggle('hidden', !firstInvalid);
+            if (firstInvalid) {
+                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                var focusEl = firstInvalid.classList.contains('opt-group') ? firstInvalid.querySelector('input') : firstInvalid;
+                if (focusEl && focusEl.focus) setTimeout(function () { focusEl.focus({ preventScroll: true }); }, 300);
+                return false;
+            }
+
+            // Fill the Zoho fields
+            byId('Last_Name').value = fieldVal('Last_Name').replace(/\s+/g, ' ');
+            byId('Mobile').value = '+91 ' + mobileDigits;
+            byId('LEADCF9').value = radioVal('_q_relation');   // Father / Mother / Gaurdian (matches Zoho picklist)
+            byId('LEADCF10').value = radioVal('_q_attended');  // Yes / No
+
+            byId('reg-success-name').textContent = fieldVal('LEADCF8');
+            byId('reg-success-mobile').textContent = '+91 ' + mobileDigits;
+
+            // Testing mode: show Zoho's own response page in a new tab
+            byId(FORM_ID).setAttribute('target', SHOW_ZOHO_RESPONSE ? '_blank' : 'zohoRegFrame');
+            return true;
+        }
+
+        function showSuccess() {
+            waitingForZoho = false;
+            clearTimeout(timeoutId);
+            byId(FORM_ID).classList.add('hidden');
+            byId('reg-success').classList.remove('hidden');
+            byId('register').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function showFailure() {
+            waitingForZoho = false;
+            var btn = byId('formsubmit');
+            btn.removeAttribute('disabled');
+            var submitErr = byId('reg-submit-error');
+            submitErr.textContent = 'We could not confirm your registration. Please check your internet connection and try again.';
+            submitErr.classList.remove('hidden');
+        }
+
+        // Called by the Zoho script (checkMandatory) right before the form is sent
+        function sent() {
+            waitingForZoho = true;
+            clearTimeout(timeoutId);
+            if (SHOW_ZOHO_RESPONSE) {           // response opens in a new tab
+                setTimeout(showSuccess, 800);
+                return;
+            }
+            timeoutId = setTimeout(function () { if (waitingForZoho) showFailure(); }, SUBMIT_TIMEOUT_MS);
+        }
+
+        // Zoho finished processing -> hidden frame loads
+        var frame = byId('zohoRegFrame');
+        if (frame) {
+            frame.addEventListener('load', function () {
+                if (waitingForZoho) showSuccess();
+            });
+        }
+
+        // Clear an error as soon as the user fixes the field
+        function clearOnEdit(e) {
+            var t = e.target;
+            if (!t) return;
+            if (t.id) setError(t.id, false);
+            if (t.name === '_q_relation') setError('q_relation', false);
+            if (t.name === '_q_attended') setError('q_attended', false);
+        }
+        document.addEventListener('input', clearOnEdit);
+        document.addEventListener('change', clearOnEdit);
+
+        // Relation / Yes-No buttons are not Zoho fields (their values are copied into
+        // LEADCF9 / LEADCF10 on submit). Keep their "change" events away from Zoho's
+        // analytics script, which otherwise throws:
+        // "Cannot read properties of undefined (reading 'isFirstChange')"
+        Array.prototype.forEach.call(document.querySelectorAll('.opt-group'), function (group) {
+            group.addEventListener('change', function (e) {
+                e.stopPropagation();
+                setError(group.id, false);
+            });
+        });
+
+        // The only thing shared with the rest of the page
+        window.UniFirstReg = { prepare: prepare, sent: sent };
+    })();
+    </script>
+
+</body>
+</html>
